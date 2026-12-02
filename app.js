@@ -4543,8 +4543,23 @@ window.openDailyEnergyDialog = function() {
   const today = torontoDate();
   const current = dailyEnergyForDate(today) ?? 3;
   const todayBody = dailyBodyForDate(today);
-  const ongoingBody = DailyBodyCheckin.normalize(state.assessment.persistentBodyStatus || {});
-  const body = DailyBodyCheckin.merge(ongoingBody, todayBody || { pains:[], bodyAreas:[], symptoms:[], severity:2, triggers:[], redFlags:[], load:3, recoveryState:'normal', poorSleep:false, heavyCare:false, persistent:false, note:'' });
+  // 今日表单仅使用当天原始记录；周级持续性限制只参与安全排课，不在今日复选框中自动勾选。
+  const body = todayBody || DailyBodyCheckin.normalize({ pains:[], bodyAreas:[], symptoms:[], severity:2, triggers:[], redFlags:[], load:3, recoveryState:'normal', poorSleep:false, heavyCare:false, persistent:false, note:'' });
+  const ongoingAreas = DailyBodyCheckin.weeklyAreasForAssessment(state.assessment);
+  const ongoingNote = document.getElementById('dailyOngoingReminder');
+  if (ongoingNote) {
+    ongoingNote.classList.toggle('hidden', !ongoingAreas.length);
+    const english = currentLanguage() === 'en';
+    const names = ongoingAreas.map(area => {
+      const zh = DailyBodyCheckin.AREAS[area] || area;
+      return english ? (UI_ZH_EN[zh] || zh) : zh;
+    });
+    ongoingNote.textContent = ongoingAreas.length
+      ? english
+        ? `Ongoing weekly limits: ${names.join(', ')}. These are not today's symptoms. Clear them in Weekly Baseline Settings if no longer needed.`
+        : `周设置仍保留持续性限制：${names.join('、')}。这些不代表今天有不适；如已恢复，可在“周计划基础设置”清除。`
+      : '';
+  }
   body.load = todayBody?.load || 3;
   body.recoveryState = todayBody?.recoveryState || 'normal';
   body.poorSleep = !!todayBody?.poorSleep;
