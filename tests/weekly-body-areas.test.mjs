@@ -73,6 +73,8 @@ test('symptom and gripping trigger texts have English translations', () => {
   assert.match(source, /'疼痛':'Pain'/);
   assert.match(source, /'肿胀':'Swelling'/);
   assert.match(source, /'抓握／反复用拇指':'Gripping \/ repeated thumb use'/);
-  assert.match(html, /body-checkin\.js\?v=3\.8\.4/);
-  assert.match(html, /app\.js\?v=3\.8\.4/);
+  const pageVersion = html.match(/<title>Weekly Reset (\d+\.\d+\.\d+)<\/title>/)?.[1];
+  assert.ok(pageVersion, 'Weekly Reset title must contain a semantic version');
+  assert.ok(html.includes(`body-checkin.js?v=${pageVersion}`), 'body check-in script must use the page version');
+  assert.ok(html.includes(`app.js?v=${pageVersion}`), 'main script must use the page version');
 });
